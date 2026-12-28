@@ -1,0 +1,163 @@
+
+[
+  {
+    "id": 1,
+    "title": "East of Eden",
+    "author": "John Steinbeck",
+    "genre": "Literary Fiction",
+    "isbn": "9780140186390",
+    "available": true
+  },
+  {
+    "id": 2,
+    "title": "Jane Eyre",
+    "author": "Charlotte Brontë",
+    "genre": "Classic",
+    "isbn": "9780141441146",
+    "available": true
+  },
+  {
+    "id": 3,
+    "title": "The Seven Husbands of Evelyn Hugo",
+    "author": "Taylor Jenkins Reid",
+    "genre": "Historical Fiction",
+    "isbn": "9781501161933",
+    "available": false
+  },
+  {
+    "id": 4,
+    "title": "The Secret History",
+    "author": "Donna Tartt",
+    "genre": "Literary Fiction",
+    "isbn": "9781400031702",
+    "available": true
+  },
+  {
+    "id": 5,
+    "title": "The Wedding People",
+    "author": "Alison Espach",
+    "genre": "Contemporary Fiction",
+    "isbn": "9780593540428",
+    "available": true
+  },
+  {
+    "id": 6,
+    "title": "The Bell Jar",
+    "author": "Sylvia Plath",
+    "genre": "Classic",
+    "isbn": "9780060837020",
+    "available": false
+  },
+  {
+    "id": 7,
+    "title": "Rebecca",
+    "author": "Daphne du Maurier",
+    "genre": "Gothic Fiction",
+    "isbn": "9780380730407",
+    "available": true
+  },
+  {
+    "id": 8,
+    "title": "The Goldfinch",
+    "author": "Donna Tartt",
+    "genre": "Literary Fiction",
+    "isbn": "9780316055437",
+    "available": true
+  },
+  {
+    "id": 9,
+    "title": "Never Let Me Go",
+    "author": "Kazuo Ishiguro",
+    "genre": "Literary Fiction",
+    "isbn": "9781400078776",
+    "available": true
+  },
+  {
+    "id": 10,
+    "title": "Little Women",
+    "author": "Louisa May Alcott",
+    "genre": "Classic",
+    "isbn": "9780147514011",
+    "available": true
+  },
+  {
+    "id": 11,
+    "title": "Wuthering Heights",
+    "author": "Emily Brontë",
+    "genre": "Classic",
+    "isbn": "9780141439556",
+    "available": true
+  },
+  {
+    "id": 12,
+    "title": "Tomorrow, and Tomorrow, and Tomorrow",
+    "author": "Gabrielle Zevin",
+    "genre": "Contemporary Fiction",
+    "isbn": "9780593321201",
+    "available": true
+  },
+  {
+    "id": 13,
+    "title": "The Remains of the Day",
+    "author": "Kazuo Ishiguro",
+    "genre": "Literary Fiction",
+    "isbn": "9780679731726",
+    "available": true
+  },
+  {
+    "id": 14,
+    "title": "The Great Alone",
+    "author": "Kristin Hannah",
+    "genre": "Historical Fiction",
+    "isbn": "9781250229533",
+    "available": true
+  },
+  {
+    "id": 15,
+    "title": "My Year of Rest and Relaxation",
+    "author": "Ottessa Moshfegh",
+    "genre": "Literary Fiction",
+    "isbn": "9780525522133",
+    "available": true
+  },
+  {
+    "id": 16,
+    "title": "The Picture of Dorian Gray",
+    "author": "Oscar Wilde",
+    "genre": "Classic",
+    "isbn": "9780141439570",
+    "available": true
+  },
+  {
+    "id": 17,
+    "title": "Little Fires Everywhere",
+    "author": "Celeste Ng",
+    "genre": "Contemporary Fiction",
+    "isbn": "9780735224315",
+    "available": true
+  },
+  {
+    "id": 18,
+    "title": "Atonement",
+    "author": "Ian McEwan",
+    "genre": "Literary Fiction",
+    "isbn": "9780385721790",
+    "available": true
+  },
+  {
+    "id": 19,
+    "title": "The Book Thief",
+    "author": "Markus Zusak",
+    "genre": "Historical Fiction",
+    "isbn": "9780375842207",
+    "available": true
+  },
+  {
+    "id": 20,
+    "title": "Pachinko",
+    "author": "Min Jin Lee",
+    "genre": "Historical Fiction",
+    "isbn": "9781455563937",
+    "available": true
+  }
+]

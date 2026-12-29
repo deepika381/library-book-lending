@@ -11,11 +11,39 @@ type Book = {
   available: boolean
 }
 
+type BookForm = {
+  title: string
+  author: string
+  genre: string
+  isbn: string
+  available: boolean
+}
+
+type FormErrors = {
+  title?: string
+  author?: string
+  genre?: string
+  isbn?: string
+}
+
+const emptyForm: BookForm = {
+  title: '',
+  author: '',
+  genre: '',
+  isbn: '',
+  available: true,
+}
+
 function App() {
   const [books, setBooks] = useState<Book[]>([])
   const [search, setSearch] = useState('')
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+  const [showAddForm, setShowAddForm] = useState(false)
+  const [editingBookId, setEditingBookId] = useState<number | null>(null)
+  const [form, setForm] = useState<BookForm>(emptyForm)
+  const [formErrors, setFormErrors] = useState<FormErrors>({})
+  const [successMessage, setSuccessMessage] = useState('')
 
   useEffect(() => {
     const controller = new AbortController()
@@ -34,7 +62,6 @@ function App() {
         }
 
         const data: Book[] = await response.json()
-
         setBooks(data)
       } catch (err) {
         if (err instanceof Error && err.name !== 'AbortError') {
@@ -59,6 +86,150 @@ function App() {
       .toLowerCase()
       .includes(search.toLowerCase()),
   )
+
+  function handleFormChange(
+    event: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>,
+  ) {
+    const { name, value } = event.target
+
+    if (name === 'available') {
+      setForm((previous) => ({
+        ...previous,
+        available: value === 'true',
+      }))
+    } else {
+      setForm((previous) => ({
+        ...previous,
+        [name]: value,
+      }))
+    }
+
+    setFormErrors((previous) => ({
+      ...previous,
+      [name]: undefined,
+    }))
+
+    setSuccessMessage('')
+  }
+
+  function validateForm(): boolean {
+    const errors: FormErrors = {}
+
+    if (!form.title.trim()) {
+      errors.title = 'Please enter the book title.'
+    }
+
+    if (!form.author.trim()) {
+      errors.author = "Please enter the author's name."
+    }
+
+    if (!form.genre) {
+      errors.genre = 'Please select a genre.'
+    }
+
+    const cleanIsbn = form.isbn.replace(/[-\s]/g, '')
+
+    if (!cleanIsbn) {
+      errors.isbn = 'Please enter the ISBN.'
+    } else if (!/^(?:\d{10}|\d{13})$/.test(cleanIsbn)) {
+      errors.isbn = 'ISBN must contain exactly 10 or 13 digits.'
+    }
+
+    setFormErrors(errors)
+
+    return Object.keys(errors).length === 0
+  }
+
+  function handleEditBook(book: Book) {
+    setForm({
+      title: book.title,
+      author: book.author,
+      genre: book.genre,
+      isbn: book.isbn,
+      available: book.available,
+    })
+
+    setEditingBookId(book.id)
+    setShowAddForm(true)
+    setFormErrors({})
+    setSuccessMessage('')
+  }
+
+  // Delete Book
+  function handleDeleteBook(book: Book) {
+    const confirmed = window.confirm(
+      `Are you sure you want to delete "${book.title}"?`,
+    )
+
+    if (!confirmed) {
+      return
+    }
+
+    setBooks((previous) =>
+      previous.filter((existingBook) => existingBook.id !== book.id),
+    )
+
+    if (editingBookId === book.id) {
+      handleCloseForm()
+    }
+
+    setSuccessMessage(`"${book.title}" has been removed from the collection.`)
+  }
+
+  function handleAddBook(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+
+    if (!validateForm()) {
+      return
+    }
+
+    if (editingBookId !== null) {
+      const updatedBook: Book = {
+        id: editingBookId,
+        title: form.title.trim(),
+        author: form.author.trim(),
+        genre: form.genre,
+        isbn: form.isbn.replace(/[-\s]/g, ''),
+        available: form.available,
+      }
+
+      setBooks((previous) =>
+        previous.map((book) =>
+          book.id === editingBookId ? updatedBook : book,
+        ),
+      )
+
+      setForm(emptyForm)
+      setFormErrors({})
+      setShowAddForm(false)
+      setEditingBookId(null)
+      setSuccessMessage(`"${updatedBook.title}" has been updated.`)
+      return
+    }
+
+    const newBook: Book = {
+      id: Math.max(0, ...books.map((book) => book.id)) + 1,
+      title: form.title.trim(),
+      author: form.author.trim(),
+      genre: form.genre,
+      isbn: form.isbn.replace(/[-\s]/g, ''),
+      available: form.available,
+    }
+
+    setBooks((previous) => [...previous, newBook])
+    setForm(emptyForm)
+    setFormErrors({})
+    setShowAddForm(false)
+    setSearch('')
+    setSuccessMessage(`"${newBook.title}" has been added to the collection.`)
+  }
+
+  function handleCloseForm() {
+    setShowAddForm(false)
+    setEditingBookId(null)
+    setForm(emptyForm)
+    setFormErrors({})
+  }
 
   return (
     <div className="app">
@@ -134,6 +305,149 @@ function App() {
             <span className="book-count">{books.length} books</span>
           </div>
 
+          <div className="collection-actions">
+            <button
+              type="button"
+              className="add-book-button"
+              onClick={() => {
+                if (showAddForm && editingBookId === null) {
+                  handleCloseForm()
+                } else {
+                  setForm(emptyForm)
+                  setEditingBookId(null)
+                  setFormErrors({})
+                  setSuccessMessage('')
+                  setShowAddForm(true)
+                }
+              }}
+            >
+              {showAddForm && editingBookId === null
+                ? 'Close form'
+                : '+ Add a Book'}
+            </button>
+          </div>
+
+          {successMessage && (
+            <p className="success-message" role="status">
+              {successMessage}
+            </p>
+          )}
+
+          {showAddForm && (
+            <form className="book-form" onSubmit={handleAddBook} noValidate>
+              <h3>
+                {editingBookId !== null
+                  ? 'Edit book details'
+                  : 'Add a new book'}
+              </h3>
+
+              <div className="form-field">
+                <label htmlFor="title">Book title</label>
+                <input
+                  id="title"
+                  name="title"
+                  type="text"
+                  value={form.title}
+                  onChange={handleFormChange}
+                  placeholder="Enter book title"
+                  aria-invalid={Boolean(formErrors.title)}
+                  aria-describedby={formErrors.title ? 'title-error' : undefined}
+                />
+                {formErrors.title && (
+                  <span className="field-error" id="title-error">
+                    {formErrors.title}
+                  </span>
+                )}
+              </div>
+
+              <div className="form-field">
+                <label htmlFor="author">Author</label>
+                <input
+                  id="author"
+                  name="author"
+                  type="text"
+                  value={form.author}
+                  onChange={handleFormChange}
+                  placeholder="Enter author's name"
+                  aria-invalid={Boolean(formErrors.author)}
+                  aria-describedby={formErrors.author ? 'author-error' : undefined}
+                />
+                {formErrors.author && (
+                  <span className="field-error" id="author-error">
+                    {formErrors.author}
+                  </span>
+                )}
+              </div>
+
+              <div className="form-field">
+                <label htmlFor="genre">Genre</label>
+                <select
+                  id="genre"
+                  name="genre"
+                  value={form.genre}
+                  onChange={handleFormChange}
+                  aria-invalid={Boolean(formErrors.genre)}
+                  aria-describedby={formErrors.genre ? 'genre-error' : undefined}
+                >
+                  <option value="">Select a genre</option>
+                  <option value="Literary Fiction">Literary Fiction</option>
+                  <option value="Classic">Classic</option>
+                  <option value="Historical Fiction">Historical Fiction</option>
+                  <option value="Contemporary Fiction">Contemporary Fiction</option>
+                  <option value="Gothic Fiction">Gothic Fiction</option>
+                  <option value="Mystery">Mystery</option>
+                  <option value="Romance">Romance</option>
+                  <option value="Fantasy">Fantasy</option>
+                  <option value="Science Fiction">Science Fiction</option>
+                  <option value="Other">Other</option>
+                </select>
+                {formErrors.genre && (
+                  <span className="field-error" id="genre-error">
+                    {formErrors.genre}
+                  </span>
+                )}
+              </div>
+
+              <div className="form-field">
+                <label htmlFor="isbn">ISBN</label>
+                <input
+                  id="isbn"
+                  name="isbn"
+                  type="text"
+                  value={form.isbn}
+                  onChange={handleFormChange}
+                  placeholder="Enter 10 or 13 digit ISBN"
+                  aria-invalid={Boolean(formErrors.isbn)}
+                  aria-describedby={formErrors.isbn ? 'isbn-error' : undefined}
+                />
+                {formErrors.isbn && (
+                  <span className="field-error" id="isbn-error">
+                    {formErrors.isbn}
+                  </span>
+                )}
+              </div>
+
+              <div className="form-field">
+                <label htmlFor="available">Availability</label>
+                <select
+                  id="available"
+                  name="available"
+                  value={String(form.available)}
+                  onChange={handleFormChange}
+                >
+                  <option value="true">Available</option>
+                  <option value="false">Borrowed</option>
+                </select>
+              </div>
+
+              <button type="submit" className="add-book-button">
+                {editingBookId !== null
+                  ? 'Save changes'
+                  : 'Add book to collection'}
+              </button>
+            </form>
+          )}
+
           <div className="search-area">
             <label htmlFor="book-search">Find a book</label>
 
@@ -183,6 +497,24 @@ function App() {
                         <span className={book.available ? 'available' : 'borrowed'}>
                           {book.available ? 'Available' : 'Borrowed'}
                         </span>
+                      </div>
+
+                      <div className="book-card-actions">
+                        <button
+                          type="button"
+                          className="edit-book-button"
+                          onClick={() => handleEditBook(book)}
+                        >
+                          Edit
+                        </button>
+
+                        <button
+                          type="button"
+                          className="delete-book-button"
+                          onClick={() => handleDeleteBook(book)}
+                        >
+                          Delete
+                        </button>
                       </div>
                     </div>
                   </article>

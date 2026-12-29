@@ -45,6 +45,7 @@ function App() {
   const [formErrors, setFormErrors] = useState<FormErrors>({})
   const [successMessage, setSuccessMessage] = useState('')
 
+  // Load saved books from localStorage or fetch the original JSON collection
   useEffect(() => {
     const controller = new AbortController()
 
@@ -53,6 +54,23 @@ function App() {
         setLoading(true)
         setError('')
 
+        // First, check whether a collection has already been saved
+        try {
+          const savedBooks = localStorage.getItem('readingRoomBooks')
+
+          if (savedBooks !== null) {
+            const parsedBooks: unknown = JSON.parse(savedBooks)
+
+            if (Array.isArray(parsedBooks)) {
+              setBooks(parsedBooks as Book[])
+              return
+            }
+          }
+        } catch {
+          // If saved data cannot be read, load the original JSON instead
+        }
+
+        // If no saved collection exists, load books from books.json
         const response = await fetch('/books.json', {
           signal: controller.signal,
         })
@@ -80,6 +98,17 @@ function App() {
       controller.abort()
     }
   }, [])
+
+  // Automatically save the collection whenever it changes
+  useEffect(() => {
+    if (!loading && !error) {
+      try {
+        localStorage.setItem('readingRoomBooks', JSON.stringify(books))
+      } catch {
+        console.error('Unable to save the book collection to localStorage.')
+      }
+    }
+  }, [books, loading, error])
 
   const filteredBooks = books.filter((book) =>
     `${book.title} ${book.author} ${book.genre}`
@@ -176,6 +205,7 @@ function App() {
     setSuccessMessage(`"${book.title}" has been removed from the collection.`)
   }
 
+  // Add a new book or update an existing book
   function handleAddBook(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
 

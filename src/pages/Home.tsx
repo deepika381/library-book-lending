@@ -1,5 +1,6 @@
 
 import { Link } from 'react-router-dom'
+import Navbar from '../components/Navbar'
 import '../App.css'
 
 function Home() {
@@ -11,30 +12,7 @@ function Home() {
 
   return (
     <div className="app">
-      <header className="navbar">
-        <Link to="/" className="brand">
-          The Reading Room
-        </Link>
-
-        <nav>
-          <Link to="/">Home</Link>
-          <Link to="/books">Our Collection</Link>
-
-          <a
-            href="#about"
-            onClick={(event) => {
-              event.preventDefault()
-              scrollToSection('about')
-            }}
-          >
-            About
-          </a>
-        </nav>
-
-        <Link to="/books" className="nav-link">
-          Explore Books
-        </Link>
-      </header>
+      <Navbar />
 
       <main>
         <section className="hero" id="home">
